@@ -1,0 +1,53 @@
+from os import listdir
+from os.path import isfile, join, abspath
+
+common_env = Environment()
+common_env.Append(CXXFLAGS = '-std=c++14 -Wall -g -O2')
+common_env.Append(CFLAGS = '-std=gnu11')
+common_env.Append(YACCFLAGS = '-d')
+
+def sources (d):
+	return [abspath(join(d, f)) for f in listdir(d) if isfile(join(d, f)) and f[-3:] == '.cc']
+
+catalogSrc = sources ('../Main/Catalog/source')
+bufferSrc = sources ('../Main/BufferMgr/source')
+recordSrc = sources ('../Main/Record/source')
+tableSrc = sources ('../Main/DatabaseTable/source')
+relOpSrc = sources ('../Main/RelOps/source')
+execSrc = sources ('../Main/Execution/source')
+sqlSrc = sources ('../Main/SQL/source') + ['../Main/SQL/source/Lexer.l', '../Main/SQL/source/Parser.y']
+allSrc = [tableSrc, recordSrc, catalogSrc, bufferSrc, relOpSrc, execSrc, sqlSrc]
+
+# NOTE: do not put quotes around these!  SCons scans these directories to
+# work out which headers each source file depends on, and a quoted path
+# names a directory that does not exist -- the build still works, but
+# nothing is ever rebuilt when you edit a header
+header_paths = Split("""
+	../Main/Catalog/headers
+	../Main/BufferMgr/headers
+	../Main/Qunit/headers
+	../Main/Record/headers
+	../Main/DatabaseTable/headers
+	../Main/RelOps/headers
+	../Main/Execution/headers
+	../Main/SQL/headers
+""")
+
+common_env.Append(CPPPATH = header_paths)
+
+print("""
+What do you want to build/clean?\n
+1. The database (bin/sqlUnitTest)
+
+Add a "c" to build with clang++, as on Clear: for example, 1c
+""")
+
+ans = input("Select the module you want to build or clean. ").strip()
+
+if ans.endswith("c"):
+	common_env.Replace(CXX = "clang++")
+	ans = ans[:-1]
+
+if ans == "1":
+	print("\nOK, building the database.")
+	common_env.Program ('bin/sqlUnitTest', ['../Main/SQLTest/source/main.cc'] + allSrc)
