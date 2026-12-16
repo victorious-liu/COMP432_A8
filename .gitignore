@@ -1,5 +1,6 @@
 A8/tpch/*
 duplicate
+*.o
 
 # generated table files / build outputs
 A8/Build/bin/*.bin
