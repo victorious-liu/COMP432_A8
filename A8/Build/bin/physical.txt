@@ -1,0 +1,19 @@
+Query: 
+
+SELECT
+        l.l_linenumber,
+        l.l_quantity,
+        p.p_name,
+        o.o_orderdate
+FROM
+        lineitem AS l
+        JOIN part AS p ON l.l_partkey = p.p_partkey
+        JOIN orders AS o ON l.l_orderkey = o.o_orderkey
+WHERE
+        (l.l_orderkey = 1234567)
+
+    (left input: scan of lineitem (not sorted) folded into the join, predicate == ([l_l_orderkey], int[1234567])) (right input: scan of orders (not sorted) folded into the join, no predicate) SORT MERGE JOIN on [l_l_orderkey] = [o_o_orderkey], predicate == ([l_l_orderkey], [o_o_orderkey]) -> tempTable370: 6 records, not sorted (inputs: 7367 and 1465 pages, buffer 1024 pages)
+(left input: output of the join below -> tempTable370: 6 records, not sorted) (right input: scan of part (not sorted) folded into the join, no predicate) SCAN JOIN on [l_l_partkey] = [p_p_partkey], predicate == ([l_l_partkey], [p_p_partkey]) -> tempTable364: 6 records, not sorted (inputs: 1 and 212 pages, buffer 1024 pages)
+PROJECT 4 expressions -> out: 6 records
+
+rows: 6, hash: 0x5941f94d6acb4fff, time: 3.0911 seconds
