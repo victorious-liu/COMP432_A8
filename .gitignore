@@ -1,0 +1,9 @@
+A8/tpch/*
+duplicate
+
+# generated table files / build outputs
+A8/Build/bin/*.bin
+A8/Build/bin/myCat
+A8/Build/bin/sqlUnitTest
+A8/Build/.sconsign.dblite
+__pycache__/
